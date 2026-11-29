@@ -10,7 +10,7 @@ FORMATS = DIRECT - {"person_name"} | {"date"}
 IDENTIFIERS = IDS | {"identifier", "business_identifier", "tracking_code", "policy_number",
                      "reservation_code", "record_id", "reference_id", "service_code"}
 NUMERIC = {"financial_amount", "transaction_amount", "payment_amount", "tax_amount", "salary",
-           "price", "count", "session_count", "duration_minutes", "clinical_measurement"}
+           "price", "count", "session_count", "duration_minutes", "duration_milliseconds", "clinical_measurement"}
 FAMILIES = {
     "column_name": "metadata", "semantic_similarity": "metadata", "sql_type": "metadata",
     "local_detector": "value_pattern", "presidio": "value_pattern", "profiling": "value_pattern",

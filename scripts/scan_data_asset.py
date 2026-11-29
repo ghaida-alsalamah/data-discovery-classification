@@ -45,7 +45,8 @@ CATALOG_MODES = {"contextual", "default", "enhanced", "english", "evidence", "re
 
 class AssetScan:
     def __init__(self, mode="contextual", assets=ASSETS, dependency_root=Path(".deps"), *, runtime=None,
-                 offline=False, local_model=None, local_server=None, provider=None, gpu_layers=0):
+                 offline=False, local_model=None, local_server=None, provider=None, gpu_layers=0, datalens_refinement=False):
+        self.datalens_refinement = datalens_refinement
         self.mode = mode
         self.runtime = runtime
         self.offline = offline
@@ -135,6 +136,15 @@ class AssetScan:
                                   asset_description=description)
                     if self.mode == "english":
                         base = refine(base, profiles, metadata, relationships, checks, schema)
+            candidate_relationships = []
+            if self.datalens_refinement and self.mode in {"contextual", "default"}:
+                from backend.app.classification.datalens_refinement import refine, relationship_candidates
+                base = refine(base, schema, samples_by_table)
+                candidate_relationships = relationship_candidates(connection, schema, profiles)
+                from backend.app.classification.datalens_v15 import improve
+                from backend.app.classification.datalens_v16 import improve_context
+                base = improve_context(base, samples_by_table, candidate_relationships)
+                base = improve(base, samples_by_table, candidate_relationships)
             baseline = {(row["table_name"], row["column_name"]): row for row in base}
             baseline_seconds = perf_counter() - started
             predictions, native = [], {}
@@ -189,6 +199,10 @@ class AssetScan:
                 "total": perf_counter() - started,
             },
         }
+        if self.datalens_refinement:
+            report["datalens_relationship_candidates"] = candidate_relationships
+            from backend.app.intelligence.datalens_value import derive
+            report["datalens_value"] = derive(report)
         if self.mode in CATALOG_MODES:
             report["review_history"] = review_history
         if self.mode in {"contextual", "default"}:

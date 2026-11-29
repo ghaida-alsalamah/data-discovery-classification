@@ -29,3 +29,15 @@ data/*
 /exports/
 .coverage
 htmlcov/
+# DataLens local and temporary files
+.streamlit/secrets.toml
+.streamlit/cache/
+*.xlsx
+*.xls
+*.xlsm
+*.zip
+*.tmp
+
+# Operating system files
+.DS_Store
+Thumbs.db

@@ -61,6 +61,13 @@ TYPES = {
     "clinical_code": entry("category", "code for a clinical observation or diagnostic condition", "رمز تشخيص أو ملاحظة طبية", "diagnosis code|clinical code|رمز التشخيص"),
     "clinical_measurement": entry("measurement", "numeric observation of a clinical vital sign", "قياس عددي لعلامة حيوية طبية", "vital sign|temperature|blood pressure|درجة الحرارة"),
     "academic_grade": entry("category", "assessment grade or academic attainment level", "نتيجة تقييم أو درجة أكاديمية", "academic grade|grade band|assessment grade|درجة التقييم"),
+    "duration_milliseconds": entry("duration", "elapsed time or duration in milliseconds", "المدة الزمنية بالمللي ثانية", "milliseconds|millisecond|مدة بالمللي ثانية"),
+    "activity_channel": entry("category", "channel used for an activity or interaction", "قناة النشاط أو التفاعل", "activity channel|interaction channel"),
+    "country": entry("location", "country name or country code", "اسم الدولة أو رمزها", "country|country code|دولة"),
+    "weight_kg": entry("measurement", "possible weight in kilograms", "وزن محتمل بالكيلوغرام", "weight kg|mass kg|kilograms"),
+    "capacity_measure": entry("measurement", "possible capacity measure; unit unconfirmed", "قياس محتمل للسعة", "capacity measure|maximum capacity"),
+    "years_measure": entry("duration", "possible duration or age in years", "مدة أو عمر محتمل بالسنوات", "years measure|duration years"),
+    "display_label": entry("free_text", "possible display label or name", "تسمية عرض محتملة", "display label|record label"),
     "unknown": entry("unknown", "insufficient evidence for a semantic type", "أدلة غير كافية لتحديد النوع", "unknown|غير معروف"),
 }
 
