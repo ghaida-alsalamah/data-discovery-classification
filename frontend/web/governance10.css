@@ -1,0 +1,29 @@
+.gov10facts{display:grid;grid-template-columns:repeat(auto-fit,minmax(125px,1fr));gap:8px;margin:12px 0}.gov10fact{display:grid;gap:4px;min-width:0;border:1px solid #e8e2f4;background:#f8f6fd;border-radius:9px;padding:10px;overflow-wrap:anywhere}.gov10fact strong{font-size:14px;color:#46347e}.gov10summary .gov10fact strong{font-size:23px}.gov10detail details{margin:9px 0}.gov10basis{display:grid;gap:4px;margin-top:10px}.gov10basis p,.gov10basis small{margin:0!important;overflow-wrap:anywhere}.gov10basis b{margin-top:8px}.gov10row{display:block;margin-top:5px;font-size:11px;white-space:normal}.gov10review{color:#855a09;font-weight:600}#gov10relationships details{margin:8px 0}#gov10relationships li{overflow-wrap:anywhere}#gov10relationships small{white-space:normal}
+
+/* Release 11 frontend polish: original counts, responsive layout, real busy state. */
+.gov12grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px;margin:14px 0 16px}
+.gov12metric{display:flex;align-items:flex-start;gap:11px;min-width:0;min-height:108px;padding:15px;border:1px solid var(--border,#e6e2f1);border-radius:14px;background:#fff;box-shadow:var(--shadow,0 5px 18px #30245d09);text-align:start}
+.gov12metric>.metric-icon{position:static;flex:0 0 39px}
+.gov12metric>div{min-width:0;display:grid;gap:4px}
+.gov12metric small{font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:#6b6882}
+.gov12metric b{font-size:32px;line-height:1.15;color:#24213f;font-variant-numeric:tabular-nums}
+.gov12metric.sensitive{background:#fff7f6;border-color:#f1d6d2}
+.gov12metric.sensitive .metric-icon{background:#fce5e1;color:#b42318}
+.gov12metric.sensitive b{color:#a52b22}
+.gov12metric.nonpersonal{background:#f4fcf7;border-color:#d4ebdc}
+.gov12metric.nonpersonal .metric-icon{background:#def3e5;color:#18734a}
+.gov12metric.nonpersonal b{color:#216b43}
+.gov12metric.unresolved,.gov12metric.flagged{background:#fffbf1;border-color:#f1e5c5}
+.gov12metric.unresolved .metric-icon,.gov12metric.flagged .metric-icon{background:#fff0c9;color:#946200}
+.gov12metric.unresolved b,.gov12metric.flagged b{color:#855a09}
+#progress17{position:fixed;inset:0;z-index:10000;margin:0;padding:18px;display:flex;align-items:center;justify-content:center;background:rgba(37,30,69,.35)}
+#progress17[hidden]{display:none!important}
+.scan12box{width:min(100%,420px);display:flex;flex-direction:column;align-items:center;text-align:center;gap:12px;padding:30px 25px;background:#fff;border:1px solid #e6e2f1;border-radius:20px;box-shadow:0 18px 54px #30245d33;color:#24213f}
+#progress17 .scan12box i{width:52px;height:52px;flex:none;border:5px solid #eee8ff;border-top-color:#6e50cd;border-radius:50%;animation:spin17 .85s linear infinite}
+#progressText17{font-size:20px;line-height:1.35;color:#46347e}
+#scan12filename{max-width:100%;overflow-wrap:anywhere;color:#51447a;font-size:13px;font-weight:600}
+#scan12filename:empty{display:none}
+#scan12hint{color:#6b6882;line-height:1.5;font-size:13px}
+@media(max-width:800px){.gov12grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:440px){.gov12grid{grid-template-columns:1fr}.scan12box{padding:24px 16px}}
+@media(prefers-reduced-motion:reduce){#progress17 .scan12box i{animation:none;border-color:#eee8ff;border-top-color:#6e50cd}}

@@ -163,16 +163,31 @@ def assess_quality(connection, schema, relationships, profiles, predictions, *, 
         category = TYPES[kind].category if kind in TYPES else kind
         indicators = profile.get("value_indicators", {})
         if category in {"count", "duration", "boolean_flag", "currency"} and indicators:
+            semantic = profile.get("semantic_value_profile") or {}
+            measured = semantic.get("sample_count") == sample
             if category in {"count", "duration"}:
-                bad = sample - indicators["numeric"] + indicators["negative"]
+                if measured:
+                    valid = semantic["nonnegative_integer"] if category == "count" else semantic["numeric"] - semantic["negative"]
+                    bad = sample - valid
+                else:
+                    bad = sample - indicators["numeric"] + indicators["negative"]
             elif category == "boolean_flag":
-                bad = sample - indicators.get("boolean_conventional", indicators["binary"])
+                bad = sample - (semantic["boolean"] if measured else indicators.get("boolean_conventional", indicators["binary"]))
             else:
                 bad = sample - indicators["currency"]
             check(field, "validity", "invalid_value", bad, sample, "sample_based",
                   f"Sample values fall outside the expected {category} representation.",
                   "Invalid values may distort summaries and comparisons.",
                   "Verify the field definition and validate values at entry.")
+        semantic = profile.get("semantic_value_profile") or {}
+        if category in {"financial_amount", "salary", "price", "measurement"} and semantic.get("sample_count") == sample:
+            bad = sample - semantic["numeric"]
+            if kind == "weight_kg":
+                bad += semantic["negative"]
+            check(field, "validity", "invalid_value", bad, sample, "sample_based",
+                  "Sample values do not match the proposed numeric representation.",
+                  "Invalid numeric values may distort calculations.",
+                  "Confirm the intended measure and correct invalid values at the source.")
         if category in {"location", "category", "status"} and "normalization" in profile:
             variants = profile["normalization"]
             check(field, "consistency", "representation_variants", variants["affected_count"],

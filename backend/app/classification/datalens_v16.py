@@ -39,10 +39,10 @@ def improve_context(rows, samples, candidates):
         elif (set(name.split()) & {'ref','key','id','identifier','code','cd'}) and len(norm)/n>=.95 and all(re.fullmatch(r'[\w.:-]+',str(v).strip()) for v in vals):
             kind='identifier'; detail='Identifier metadata and mostly distinct structured values suggest a reference; uniqueness and entity are not verified.'
         if not kind: continue
-        row['v15_context_original']={k:row.get(k) for k in ('semantic_type','confidence','review_priority')}
-        row.update(semantic_type=kind,semantic_category=TYPES[kind].category,semantic_path=list(dict.fromkeys([TYPES[kind].category,kind])),semantic_verified=False,subtype_status='provisional',classification_resolution='provisional',review_required=True,confidence=max(row.get('confidence') or 0,.65 if family=='candidate_relationship' else .60),explanation=detail)
+        row['v15_context_original']={k:row.get(k) for k in ('semantic_type','confidence','review_priority','supporting_evidence','contradictory_evidence')}
+        row.update(semantic_type=kind,semantic_category=TYPES[kind].category,semantic_path=list(dict.fromkeys([TYPES[kind].category,kind])),semantic_verified=False,subtype_status='provisional',classification_resolution='provisional',review_required=True,confidence=row.get('confidence') if kind==row.get('semantic_type') else None,explanation=detail)
         row['review_dimensions']=sorted(set(row.get('review_dimensions') or [])|{'semantic'})
-        row['supporting_evidence']=list(row.get('supporting_evidence') or [])+[{'source':'v16_context','family':family,'weight':0.0,'detail':detail}]
+        row['supporting_evidence']=(list(row.get('supporting_evidence') or []) if kind==row['v15_context_original']['semantic_type'] else [])+[{'source':'v16_context','family':family,'weight':0.0,'detail':detail}]
         if family=='candidate_relationship' and not candidates_for_field[0]['target_unique']:
             row['review_dimensions']=sorted(set(row['review_dimensions'])|{'relationship'})
     return rows

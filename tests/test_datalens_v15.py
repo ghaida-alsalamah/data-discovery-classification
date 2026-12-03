@@ -7,10 +7,10 @@ def test_corroboration_and_review():
     rows=[field('ccy','currency_code'),field('flag','boolean_flag'),field('other','unknown'),field('dt','date')]
     samples={'T':{'ccy':['SAR','USD']*15,'flag':['Paid','Pending']*15,'other':['a','b']*15,'dt':['2026-01-01','2026-02-01']*15}}
     improve(rows,samples,[])
-    assert rows[0]['confidence']==.9 and rows[0]['review_priority']=='automatic'
+    assert rows[0]['confidence']==.76 and rows[0]['semantic_verified']
     assert rows[1]['confidence']==.76 and rows[1]['review_priority']=='recommended'
     assert rows[2]['review_priority']=='required'
-    assert rows[3]['confidence']==.9
+    assert rows[3]['confidence']==.76 and rows[3]['semantic_verified']
 
 def test_privacy_is_not_cleared():
     row=field('ccy','currency_code'); row['personal_data']='uncertain'

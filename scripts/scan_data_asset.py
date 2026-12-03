@@ -105,6 +105,9 @@ class AssetScan:
             schema, relationships = discover(connection)
             profiles = profile_database(connection, schema, 500, self.detector)
             base = self.baseline.classify(schema, profiles)
+            if self.datalens_refinement and self.mode in {"contextual", "default"}:
+                from backend.app.classification.datalens_reasoning import snapshot, reconcile
+                initial_evidence = snapshot(base)
             checks = None
             context_summary = None
             if self.mode in CATALOG_MODES:
@@ -139,12 +142,30 @@ class AssetScan:
             candidate_relationships = []
             if self.datalens_refinement and self.mode in {"contextual", "default"}:
                 from backend.app.classification.datalens_refinement import refine, relationship_candidates
-                base = refine(base, schema, samples_by_table)
+                catalog_evidence = snapshot(base)
+                local_samples = {t["name"]: collect(connection, t, profiles[t["name"]], sample_limit=500) for t in schema["tables"]}
+                from backend.app.classification.datalens_evidence import measure_samples, recover_roles
+                measure_samples(profiles, local_samples)
+                base = refine(base, schema, local_samples)
                 candidate_relationships = relationship_candidates(connection, schema, profiles)
                 from backend.app.classification.datalens_v15 import improve
                 from backend.app.classification.datalens_v16 import improve_context
-                base = improve_context(base, samples_by_table, candidate_relationships)
-                base = improve(base, samples_by_table, candidate_relationships)
+                base = improve_context(base, local_samples, candidate_relationships)
+                base = improve(base, local_samples, candidate_relationships)
+                from backend.app.classification.datalens_v17_names import improve_names
+                base = improve_names(base, local_samples)
+                from backend.app.classification.datalens_v17_linkage import improve_workforce_linkage
+                base = improve_workforce_linkage(base, local_samples, profiles)
+                base = reconcile(base, profiles, initial_evidence, catalog_evidence)
+                base = recover_roles(base, profiles, local_samples, candidate_relationships, schema)
+                from backend.app.classification.datalens_v17_hypothesis import recover_meanings
+                base = recover_meanings(base, profiles, local_samples, schema)
+                from backend.app.classification.datalens_context_recovery import recover_contextual
+                base = recover_contextual(base, profiles, local_samples, schema)
+                from backend.app.classification.datalens_confidence import fuse
+                base = fuse(base, profiles, local_samples, candidate_relationships, initial_evidence, catalog_evidence)
+                from backend.app.classification.datalens_decision import decide
+                base = decide(base, profiles)
             baseline = {(row["table_name"], row["column_name"]): row for row in base}
             baseline_seconds = perf_counter() - started
             predictions, native = [], {}
@@ -187,6 +208,18 @@ class AssetScan:
                                             row.get("semantic_verified") else " (provisional context label)"))
                     row["potential_value"] = PURPOSES.get(row["data_domain"], "Confirm the domain before using this field.")
                     row.setdefault("review_status", "pending" if row["review_required"] else "unreviewed")
+            if self.datalens_refinement and self.mode in {"contextual", "default"}:
+                from backend.app.classification.datalens_governance import classify as classify_governance
+                from backend.app.classification.datalens_privacy_evidence import field_evidence, inferred_links
+                field_evidence(predictions, local_samples)
+                person_links = inferred_links(connection, schema, profiles, predictions)
+                field_evidence(predictions, local_samples, person_links)
+                classify_governance(predictions, relationships, checks, inferred_person_links=person_links)
+            relationship_inventory = None
+            if self.datalens_refinement:
+                from backend.app.intelligence.datalens_relationships import inventory, merge_candidates
+                relationship_inventory = inventory(connection, schema, relationships, profiles, checks or {})
+                relationship_inventory["candidates"] = merge_candidates(relationship_inventory, candidate_relationships)
             inference_seconds = perf_counter() - started - baseline_seconds
             domains, quality, opportunities = analyze(connection, schema, relationships, profiles,
                                                        predictions, use_environment=False,
@@ -200,7 +233,11 @@ class AssetScan:
             },
         }
         if self.datalens_refinement:
-            report["datalens_relationship_candidates"] = candidate_relationships
+            report["datalens_relationship_inventory"] = relationship_inventory
+            # Report-only candidates; the semantic and privacy pipelines have already completed.
+            report["datalens_relationship_candidates"] = relationship_inventory["candidates"] if relationship_inventory is not None else candidate_relationships
+            report["governance_relationship_checks"] = checks or {}
+            report["governance_inferred_person_links"] = person_links if self.mode in {"contextual", "default"} else []
             from backend.app.intelligence.datalens_value import derive
             report["datalens_value"] = derive(report)
         if self.mode in CATALOG_MODES:

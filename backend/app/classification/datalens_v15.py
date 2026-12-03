@@ -46,8 +46,10 @@ def improve(rows, samples, candidates):
                 new='record_id'; evidence=['Sample uniqueness and incoming candidate relationship support a record identifier; primary key is not declared.']
         if evidence:
             row['semantic_type']=new; row['semantic_category']=TYPES[new].category; row['semantic_path']=list(dict.fromkeys([TYPES[new].category,new]))
-            row['supporting_evidence']=list(row.get('supporting_evidence') or [])+[{'source':'v15_sample_corroboration','family':'observed_values' if strong else 'candidate_relationship','weight':0.0,'detail':evidence[0]}]
-            row['confidence']=max(old_score,.90 if strong and n>=20 and distinct>=2 else .80 if strong else .65)
+            if new!=k:
+                row['v15_original']={"semantic_type":k,"confidence":row.get('confidence'),"supporting_evidence":row.get('supporting_evidence') or []}
+            row['supporting_evidence']=(list(row.get('supporting_evidence') or []) if new==k else [])+[{'source':'v15_sample_corroboration','family':'observed_values' if strong else 'candidate_relationship','weight':0.0,'detail':evidence[0]}]
+            if new != k: row['confidence']=None  # final fusion computes the score
             if strong:
                 dims.discard('semantic')
                 row['semantic_verified']=True
@@ -59,7 +61,7 @@ def improve(rows, samples, candidates):
             row['explanation']=evidence[0]
         if row['semantic_type']=='unknown' or row.get('personal_data')=='uncertain' or row.get('personal_linkage')=='uncertain' or row.get('sensitivity')=='undetermined' or row.get('contradictory_evidence') or 'privacy' in dims:
             level='required'
-        elif dims or (row.get('review_required') and not strong) or row.get('confidence',0)<.80 or row.get('data_quality_warnings'):
+        elif dims or (row.get('review_required') and not strong) or (row.get('confidence') or 0)<.80 or row.get('data_quality_warnings'):
             level='recommended'
         else: level='automatic'
         row['review_dimensions']=sorted(dims)

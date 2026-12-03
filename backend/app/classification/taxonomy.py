@@ -35,6 +35,7 @@ TYPES = {
     "price": entry("price", "price or recurring fee for a product or service", "سعر المنتج أو رسوم الخدمة", "price|fee|monthly fee|سعر|رسوم"),
     "currency_code": entry("currency", "monetary currency code such as SAR or ISO currency", "رمز العملة النقدية", "currency|currency code|عملة"),
     "status": entry("status", "record state or workflow status", "حالة السجل أو سير العمل", "status|state|حالة"),
+    "employment_status": entry("status", "employment state of a staff member or employee", "الحالة الوظيفية للموظف", "employment status|employee status|staff status|الحالة الوظيفية"),
     "transaction_status": entry("status", "processing or settlement state of a transaction", "حالة معالجة المعاملة أو تسويتها", "transaction status|حالة المعاملة"),
     "payment_status": entry("status", "payment completion or settlement status", "حالة اكتمال الدفع أو التسوية", "payment status|حالة الدفع"),
     "category": entry("category", "classification category or grouping", "فئة التصنيف أو المجموعة", "category|type|فئة"),

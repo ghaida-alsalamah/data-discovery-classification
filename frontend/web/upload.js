@@ -72,18 +72,16 @@ excelButton.onclick = showAnalysisSettings;
 function send(type, body={}) {
   window.parent.postMessage({isStreamlitMessage:true,type,...body}, '*');
 }
-picker.onchange = () => {
-  const file = picker.files[0];
-  if (!file) return;
-  picker.value = '';
+function submitWorkbook(file, settings) {
+  if (!file || busy || !ready || exportRequest) return;
   busy=true;message='wait';failure='';syncControls();
   const reader = new FileReader();
   reader.onload = () => send('streamlit:setComponentValue', {
-    dataType:'json',value:{id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),name:file.name,workbook:reader.result.split(',')[1],settings:analysisSettings}
+    dataType:'json',value:{id:Array.from(crypto.getRandomValues(new Uint32Array(4))).join('-'),name:file.name,workbook:reader.result.split(',')[1],settings}
   });
   reader.onerror = () => {busy=false;failure=ar?'تعذّرت قراءة الملف':'Could not read file';syncControls()};
   reader.readAsDataURL(file);
-};
+}
 let exportRequest = '', currentScanId = '';
 function exportWorkbook(){
   if (exportRequest || busy || isDemo || data !== excelReport) return;
@@ -125,7 +123,7 @@ window.addEventListener('message', event => {
   if(response?.id && response.id!==lastReply){
     lastReply=response.id;busy=false;
     if(response.error){failure=response.error;message=''}
-    else {currentScanId=response.id;workbookPreview=response.preview||{};excelReport=response.catalog;data=excelReport;isDemo=false;reviews=[];failure='';message='done';go(0)}
+    else {currentScanId=response.id;workbookPreview=response.preview||{};excelReport=response.catalog;data=excelReport;isDemo=false;reviews=[];failure='';message='done';if(typeof scanComplete17==='function')scanComplete17();go(0)}
   }
   syncControls();send('streamlit:setFrameHeight',{height:960});
 });

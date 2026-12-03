@@ -21,8 +21,8 @@ def derive(report):
         return dict(title=title, title_ar=title_ar, benefit=benefit, benefit_ar=benefit_ar,
                     fields=[dict(table_name=t,column_name=c) for t,c in sorted(keys)],
                     quality_issues=[i for i in issues if (i.get('table_name'),i.get('column_name')) in keys],
-                    review_fields=[dict(table_name=f['table_name'],column_name=f['column_name']) for f in required if f.get('review_required')],
-                    sensitive_or_uncertain=any(f.get('personal_data')!='no' or f.get('sensitivity') not in {'public','internal'} for f in required),
+                    review_fields=[dict(table_name=f['table_name'],column_name=f['column_name']) for f in required if f.get('review_required') or f.get('governance_review_required')],
+                    sensitive_or_uncertain=any(f.get('personal_data')!='no' or f.get('sensitivity') not in {'public','internal'} or f.get('pdpl_category','not_personal') != 'not_personal' or f.get('governance_review_required') or f.get('governance_possible_sensitive') or ('ndmo_level' in f and f['ndmo_level']!='Public') for f in required),
                     relationship=relation, status='conditional', generation_method='catalog_rules')
     out=[]
     for table, fs in grouped.items():
@@ -32,6 +32,6 @@ def derive(report):
     by_key={(f['table_name'],f['column_name']):f for f in fields}
     for r in candidates:
         a=by_key.get((r['source_table'],r['source_column'])); b=by_key.get((r['target_table'],r['target_column']))
-        if a and b:
+        if a and b and not r.get('ambiguous_overlap') and r.get('target_unique') and r['source_table'] != r['target_table']:
             out.append(opportunity('Cross-table aggregate analysis','تحليل مجمع عبر الجداول', 'Compare record counts across related tables after validating join meaning, uniqueness and unmatched keys.', 'مقارنة أعداد السجلات عبر الجداول بعد التحقق من معنى الربط وتفرد المفاتيح والقيم غير المطابقة.',[a,b],r))
     return out

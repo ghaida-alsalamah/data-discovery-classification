@@ -21,11 +21,15 @@ def ratio(values, check):
 
 def propose(row, kind, detail, *, uncertain=False):
     old = row['semantic_type']
-    row['datalens_original_classification'] = {k: row.get(k) for k in ('semantic_type','confidence','semantic_verified','supporting_evidence','review_required')}
+    # A corroborating rule must not erase a stronger existing classification.
+    if old == kind and row.get('semantic_verified') and not row.get('contradictory_evidence'):
+        row.setdefault('supporting_evidence', []).append({'source':'datalens_context_rule','family':'catalog_evidence','weight':0,'detail':detail})
+        return
+    row['datalens_original_classification'] = {k: row.get(k) for k in ('semantic_type','confidence','semantic_verified','supporting_evidence','review_required','contradictory_evidence')}
     category = TYPES[kind].category
     row.update(semantic_type=kind, semantic_category=category, semantic_path=list(dict.fromkeys([category, kind])),
                semantic_verified=False, subtype_status='provisional', classification_resolution='provisional',
-               explanation=detail, confidence=min(.69, row.get('confidence') or .55) if old == kind else .60,
+               explanation=detail, confidence=row.get('confidence') if old == kind else None,
                review_required=True)
     row['review_dimensions'] = sorted(set(row.get('review_dimensions', [])) | {'semantic'} | ({'privacy'} if uncertain else set()))
     row['supporting_evidence'] = [{'source':'datalens_context_rule','family':'catalog_evidence','weight':0,'detail':detail}]

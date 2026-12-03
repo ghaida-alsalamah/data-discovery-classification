@@ -17,7 +17,7 @@ def test_semantic_rules_and_negative_controls():
     assert got['Invoices','amt_7']=='financial_amount'
     assert got['Products','nm']=='unknown'
     assert got['Products','latency_ms']=='duration_minutes'
-    assert all(r['review_required'] and r['confidence']<.70 for r in rows if 'datalens_original_classification' in r)
+    assert all(r['review_required'] and r['confidence'] is None for r in rows if 'datalens_original_classification' in r)
 
 
 def test_candidate_relationships_are_not_constraints():

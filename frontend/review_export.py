@@ -22,7 +22,9 @@ def reviewed_workbook(source, catalog, reviews, arabic):
     log = book.create_sheet("سجل التصحيحات" if arabic else "Correction history")
     dimensions = ("نوع الحقل", "المجال", "بيانات شخصية", "الحساسية") if arabic else DIMENSIONS
     ids = ["الجدول", "العمود"] if arabic else ["Table", "Column"]
-    write_row(summary, ids + list(dimensions) + (["المعنى الأصلي", "الثقة الأصلية", "الفائدة المحتملة الأصلية", "مطلوب مراجعة أصلاً"] if arabic else ["Original meaning", "Original confidence", "Original potential value", "Originally flagged"]))
+    governance_fields = ("pdpl_category", "pdpl_basis", "pdpl_reference", "ndmo_level", "ndmo_basis", "ndmo_reference", "ndmo_handling_level", "governance_review_required", "governance_possible_sensitive", "governance_review_reasons")
+    governance_headers = (["الخصوصية الأصلية PDPL", "أساس الخصوصية الأصلي", "مرجع الخصوصية", "السرية الأصلية NDMO", "أساس السرية الأصلي", "مرجع السرية", "الحماية الأصلية", "مراجعة الحوكمة الأصلية", "حساسية محتملة أصلًا", "أسباب مراجعة الحوكمة", "حالة التقييم"] if arabic else ["Original PDPL", "Original PDPL basis", "PDPL reference", "Original NDMO", "Original NDMO basis", "NDMO reference", "Original handling level", "Original governance review", "Original possible sensitive", "Original governance reasons", "Assessment status"])
+    write_row(summary, ids + list(dimensions) + (["المعنى الأصلي", "الثقة الأصلية", "الفائدة المحتملة الأصلية", "مطلوب مراجعة أصلاً"] if arabic else ["Original meaning", "Original confidence", "Original potential value", "Originally flagged"]) + governance_headers)
     audit_headers = ["الخاصية", "قبل", "بعد", "المراجع", "السبب", "التوقيت"] if arabic else [
         "Property", "Before", "After", "Reviewer", "Reason", "Time"
     ]
@@ -36,8 +38,18 @@ def reviewed_workbook(source, catalog, reviews, arabic):
             write_row(log, [*key, dimensions[DIMENSIONS.index(dimension)], field.get(dimension),
                             value, review["reviewer"], review["reason"], review["reviewed_at"]])
             field[dimension] = value
+    corrected_keys = {(r["table"], r["field"]) for r in reviews}
     for key, field in fields.items():
-        write_row(summary, [*key, *(field.get(d) for d in DIMENSIONS), field.get("field_meaning"), field.get("confidence"), field.get("potential_value"), field.get("review_required")])
+        governance_values = [field.get(k) for k in governance_fields]
+        if isinstance(governance_values[-1], list):
+            governance_values[-1] = "; ".join(str(v) for v in governance_values[-1])
+        if field.get("pdpl_category") is None:
+            status = "لم يُقيّم" if arabic else "Not assessed"
+        elif key in corrected_keys:
+            status = "تقييم أصلي مبدئي؛ يلزم إعادة تقييم بعد التصحيح" if arabic else "Original provisional assessment; reassess after correction"
+        else:
+            status = "تقييم أصلي مبدئي؛ ليس اعتمادًا نظاميًا" if arabic else "Original provisional assessment; not legal approval"
+        write_row(summary, [*key, *(field.get(d) for d in DIMENSIONS), field.get("field_meaning"), field.get("confidence"), field.get("potential_value"), field.get("review_required"), *governance_values, status])
     for sheet in (summary, log):
         sheet.freeze_panes = "A2"
         sheet.sheet_view.rightToLeft = arabic

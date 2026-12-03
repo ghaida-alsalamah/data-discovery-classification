@@ -22,6 +22,12 @@ def restrictions(fields):
     personal = any(field["personal_data"] != "no" for field in fields)
     sensitive = any(field["sensitivity"] in {"confidential", "restricted", "undetermined"}
                     for field in fields)
+    governed = [f for f in fields if "pdpl_category" in f]
+    personal = personal or any(f["pdpl_category"] != "not_personal" for f in governed)
+    sensitive = sensitive or any(f["pdpl_category"] in {"sensitive_personal", "review_required"}
+                                  or f.get("governance_possible_sensitive")
+                                  or f.get("governance_review_required")
+                                  or f.get("ndmo_level") != "Public" for f in governed)
     return {
         "personal_data_present_or_uncertain": personal,
         "sensitive_or_unresolved_data": sensitive,
